@@ -1,8 +1,4 @@
-
-import {
-  normalizeChannel,
-  assertPublicPreview
-} from "./channel.js";
+import { normalizeChannel, assertPublicPreview } from "./channel.js";
 
 import { TelegramHttpClient } from "./http-client.js";
 import { matchKeywords } from "./matching.js";
@@ -12,40 +8,32 @@ import { ParseError } from "./errors.js";
 
 export class TelegramScraper {
   constructor(options = {}) {
-    this.http =
-      options.httpClient ??
-      new TelegramHttpClient(options);
+    this.http = options.httpClient ?? new TelegramHttpClient(options);
   }
 
-  async searchChannel(channelInput, {
-    query,
-    keywords = query ? [query] : [],
-    matchMode = "phrase",
-    maxPages = 5,
-    maxResults = 100,
-    signal
-  } = {}) {
+  async searchChannel(
+    channelInput,
+    {
+      query,
+      keywords = query ? [query] : [],
+      matchMode = "phrase",
+      maxPages = 5,
+      maxResults = 100,
+      signal,
+    } = {},
+  ) {
     const channel = normalizeChannel(channelInput);
 
     if (!Number.isInteger(maxPages) || maxPages < 1) {
-      throw new TypeError(
-        "maxPages must be a positive integer"
-      );
+      throw new TypeError("maxPages must be a positive integer");
     }
 
     if (!Number.isInteger(maxResults) || maxResults < 1) {
-      throw new TypeError(
-        "maxResults must be a positive integer"
-      );
+      throw new TypeError("maxResults must be a positive integer");
     }
 
-    if (
-      query !== undefined &&
-      (typeof query !== "string" || !query.trim())
-    ) {
-      throw new TypeError(
-        "query must be a non-empty string"
-      );
+    if (query !== undefined && (typeof query !== "string" || !query.trim())) {
+      throw new TypeError("query must be a non-empty string");
     }
 
     const startedAt = Date.now();
@@ -60,16 +48,24 @@ export class TelegramScraper {
     let channelTitle = null;
     let stopReason = "max_pages";
 
-    while (
-      pagesFetched < maxPages &&
-      results.length < maxResults
-    ) {
+    while (pagesFetched < maxPages && results.length < maxResults) {
       // Fetch the current page.
+      // console.log("[SCRAPER]", {
+      //   page: pagesFetched + 1,
+      //   cursor,
+      // });
+
       const { html } = await this.http.getPage(channel, {
-        query: query?.trim(),
+        // query: query?.trim(),
         before: cursor,
-        signal
+        signal,
+        pageNumber: pagesFetched + 1
       });
+      let p = parseTelegramPage(html, channel);
+      // console.log("[PARSED PAGE]", {
+      //   messages: p.messages.length,
+      //   nextCursor: p.nextCursor,
+      // });
 
       // Parse Telegram HTML.
       let page;
@@ -83,10 +79,9 @@ export class TelegramScraper {
       } catch (error) {
         throw error instanceof ParseError
           ? error
-          : new ParseError(
-              `Could not parse Telegram response for ${channel}`,
-              { cause: error }
-            );
+          : new ParseError(`Could not parse Telegram response for ${channel}`, {
+              cause: error,
+            });
       }
 
       pagesFetched++;
@@ -95,9 +90,9 @@ export class TelegramScraper {
       telegramPostsSeen += page.messages.length;
 
       // Local keyword filtering and deduplication.
+      // console.log("Parsed messages:");
       for (const message of page.messages) {
-        const key =
-          `${message.channel}:${message.messageId}`;
+        const key = `${message.channel}:${message.messageId}`;
 
         if (seen.has(key)) {
           continue;
@@ -105,11 +100,7 @@ export class TelegramScraper {
 
         seen.add(key);
 
-        const match = matchKeywords(
-          message.text,
-          keywords,
-          matchMode
-        );
+        const match = matchKeywords(message.text, keywords, matchMode);
 
         if (!match.matched) {
           continue;
@@ -118,7 +109,7 @@ export class TelegramScraper {
         results.push({
           ...message,
           searchedQuery: query ?? null,
-          matchedKeywords: match.matches
+          matchedKeywords: match.matches,
         });
 
         if (results.length >= maxResults) {
@@ -151,13 +142,9 @@ export class TelegramScraper {
 
     // Newest-first output.
     results.sort((a, b) => {
-      const aTime = a.timestamp
-        ? Date.parse(a.timestamp)
-        : 0;
+      const aTime = a.timestamp ? Date.parse(a.timestamp) : 0;
 
-      const bTime = b.timestamp
-        ? Date.parse(b.timestamp)
-        : 0;
+      const bTime = b.timestamp ? Date.parse(b.timestamp) : 0;
 
       return bTime - aTime;
     });
@@ -166,14 +153,10 @@ export class TelegramScraper {
       channel,
       channelTitle,
       query: query ?? null,
-      keywords: Array.isArray(keywords)
-        ? keywords
-        : [keywords],
+      keywords: Array.isArray(keywords) ? keywords : [keywords],
       matchMode,
 
-      status: results.length
-        ? "success"
-        : "empty",
+      status: results.length ? "success" : "empty",
 
       pagesFetched,
       telegramPostsSeen,
@@ -181,7 +164,7 @@ export class TelegramScraper {
       stopReason,
       durationMs: Date.now() - startedAt,
 
-      results
+      results,
     };
   }
 }

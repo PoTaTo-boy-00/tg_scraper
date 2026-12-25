@@ -26,27 +26,33 @@ function parseViews(value) {
   return Math.round(Number(match[1]) * multiplier);
 }
 
+
 function parseCursor($) {
-  const node = $("a.tme_messages_more[data-before]").first();
+  const node = $("a.tme_messages_more").first();
 
+  // Telegram can expose either cursor attribute.
   const dataBefore = node.attr("data-before");
+  const dataAfter = node.attr("data-after");
 
-  if (dataBefore && /^\d+$/.test(dataBefore)) {
-    return dataBefore;
+  const cursor = dataBefore || dataAfter;
+
+  if (cursor && /^\d+$/.test(cursor)) {
+    return cursor;
   }
 
-  // Fallback: extract before from the pagination URL.
-  const href =
-    node.attr("href") ||
-    $("link[rel='prev']").attr("href") ||
-    "";
+  // Fallback: extract cursor from pagination URL.
+  const href = node.attr("href") || "";
 
   try {
     const url = new URL(href, "https://t.me");
-    const before = url.searchParams.get("before");
 
-    return before && /^\d+$/.test(before)
-      ? before
+    const before = url.searchParams.get("before");
+    const after = url.searchParams.get("after");
+
+    const value = before || after;
+
+    return value && /^\d+$/.test(value)
+      ? value
       : null;
   } catch {
     return null;
