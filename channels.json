@@ -1,0 +1,81 @@
+[
+  {
+    "id": 6,
+    "tier": 2,
+    "handle": "clashreport",
+    "status": "ok",
+    "replacement_channel": null
+  },
+  {
+    "id": 7,
+    "tier": 2,
+    "handle": "OSINTdefender",
+    "status": "ok",
+    "replacement_channel": null
+  },
+  {
+    "id": 8,
+    "tier": 2,
+    "handle": "intelrepublic",
+    "status": "no_page",
+    "replacement_channel": "euronews_eng",
+    "replacement_status": "ok"
+  },
+  {
+    "id": 9,
+    "tier": 2,
+    "handle": "DD_Geopolitics",
+    "status": "empty",
+    "replacement_channel": "cnalatest",
+    "replacement_status": "ok"
+  },
+  {
+    "id": 10,
+    "tier": 2,
+    "handle": "CIG_Telegram",
+    "status": "ok",
+    "replacement_channel": null
+  },
+  {
+    "id": 11,
+    "tier": 2,
+    "handle": "BellumActaNews",
+    "status": "ok",
+    "replacement_channel": null
+  },
+  {
+    "id": 12,
+    "tier": 2,
+    "handle": "intelslava",
+    "status": "ok",
+    "replacement_channel": null
+  },
+  {
+    "id": 17,
+    "tier": 4,
+    "handle": "rtnews",
+    "status": "ok",
+    "replacement_channel": null
+  },
+  {
+    "id": 18,
+    "tier": 4,
+    "handle": "aljazeeraenglishnews",
+    "status": "ok",
+    "replacement_channel": null
+  },
+  {
+    "id": 19,
+    "tier": 4,
+    "handle": "bbc_news0",
+    "status": "ok",
+    "replacement_channel": null
+  },
+  {
+    "id": 20,
+    "tier": 4,
+    "handle": "disclosetv",
+    "status": "ok",
+    "replacement_channel": null
+  }
+]
